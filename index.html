@@ -444,7 +444,7 @@ function gauge(){
 }
 function candFor(cat,others){var ids=S.out.map(function(x){return x.id}),c=pool(cat,S.day).filter(function(x){return ids.indexOf(x.id)<0});
  if(!c.length)c=S.items.filter(function(x){return x.cat===cat&&ids.indexOf(x.id)<0});
- return c.map(function(x){return[x,itScore(x,S.day)+2.4*harmony(others.concat([x]))]}).sort(function(a,b){return b[1]-a[1]})}
+ return c.map(function(x){var o2=others.concat([x]);return[x,itScore(x,S.day)+2.4*harmony(o2)-100*colorRules(o2).length]}).sort(function(a,b){return b[1]-a[1]})}
 function swap(i){var cur=S.out[i];if(!cur||cur.id===S.lock)return;var others=S.out.filter(function(x,k){return k!==i}),sc=candFor(cur.cat,others);
  if(!sc.length){S.why="";render();return}
  var t=S.tried[cur.cat]=S.tried[cur.cat]||[];if(t.indexOf(cur.id)<0)t.push(cur.id);
@@ -597,24 +597,54 @@ function itScore(it,day){var key=it.id+"|"+day;if(_sc[key]!=null)return _sc[key]
  if(COLD.indexOf(t)>=0)s+=S.tmin<8?.8:S.tmax>=21?-2:0;
  if(S.pluie){if(RAIN.indexOf(t)>=0)s+=1;if(NORAIN.indexOf(t)>=0)s-=2.5}
  if(WARM[t]!=null){if(it.cat==="Veste / manteau")s-=Math.abs(WARM[t]-wantWarm())*1.2;else if(it.cat==="Pull / maille")s-=Math.abs(WARM[t]-(S.tmin<5?2.2:S.tmin<10?1.8:1.3))*.8}
- var g=gap(it.id,day);s+=g>=99?1:Math.min(g,14)/7;
+ var g=gap(it.id,day);
+ if(it.cat==="Chaussures")s+=g>=99?.6:g<=1?-1.2:Math.min(g,7)/10;
+ else s+=g>=99?2.2:(Math.min(g,14)/14*2.2-(g<=1?6:g===2?3:g===3?1.5:0));
  return _sc[key]=s}
+/* --- TES RÈGLES DE COULEURS --- */
+function sob(c){var f=famOf(c);return f==="Noir"||f==="Blanc"||f==="Gris"}
+function isCl(it){return it.cat!=="Chaussures"&&it.cat!=="Accessoire"}
+/* renvoie la liste des règles enfreintes (vide = tenue valide) */
+function colorRules(list){var bad=[],i,j,p,q,fp,fq,ok;
+ for(i=0;i<list.length;i++){p=list[i];fp=famOf(p.col);
+  for(j=0;j<list.length;j++){if(i===j)continue;q=list[j];fq=famOf(q.col);
+   /* chaussures et accessoires : un neutre sobre (noir, blanc, gris) passe toujours */
+   var soft=!isCl(q)&&sob(q.col);
+   if(fp==="Jaune"){ok=fq==="Jaune"||sob(q.col);if(!ok)bad.push("jaune")}
+   else if(fp==="Rose"){ok=fq==="Rose"||sob(q.col);if(!ok)bad.push("rose")}
+   else if(fp==="Vert"){ok=q.col===p.col||q.col==="Bleu marine"||soft;if(!ok)bad.push("vert")}
+   else if(p.col==="Bleu marine"){ok=fq==="Bleu"||fq==="Vert"||fq==="Blanc"||fq==="Gris"||soft;if(!ok)bad.push("marine")}
+  }}
+ /* blanc : soit tout en teintes sobres, soit UNE seule pièce de couleur */
+ if(list.some(function(x){return famOf(x.col)==="Blanc"})){var acc=list.filter(function(x){return isCl(x)&&!sob(x.col)});if(acc.length>1)bad.push("blanc")}
+ return bad}
+function ruleNote(list){var f=list.map(function(x){return famOf(x.col)}),has=function(k){return f.indexOf(k)>=0};
+ if(has("Jaune"))return" Règle jaune : le reste en gris, blanc ou noir.";
+ if(has("Rose"))return" Règle rose : rien d’autre ne vient casser la couleur.";
+ if(has("Vert"))return list.some(function(x){return x.col==="Bleu marine"})?" Règle vert : associé au bleu marine.":" Règle vert : ton sur ton.";
+ if(list.some(function(x){return x.col==="Bleu marine"}))return" Règle bleu marine : avec du bleu, du vert ou des neutres clairs.";
+ if(has("Blanc")){var a=list.filter(function(x){return isCl(x)&&!sob(x.col)});return a.length?" Règle blanc : une seule pièce de couleur, "+a[0].col.toLowerCase()+", pour harmoniser.":" Règle blanc : une tenue tout en teintes sobres."}
+ return""}
+/* tenue de la veille (et du lendemain si déjà prévue) */
+function nearOut(day,d){var t=new Date(day+"T12:00:00");t.setDate(t.getDate()+d);var k=dk(t);return S.outs.find(function(o){return o.date===k})}
+
 function pool(cat,day){var l=S.items.filter(function(i){return i.cat===cat});if(cat==="Chaussures")return l;
- var W=[30,21,14,10,7,5,4,3,2,1,0];
- for(var k=0;k<W.length;k++){var f=l.filter(function(i){return gap(i.id,day)>W[k]&&itScore(i,day)>-1.5});if(f.length)return f}
+ var W=[3,2,1];
+ for(var k=0;k<W.length;k++){var f=l.filter(function(i){return gap(i.id,day)>W[k]&&itScore(i,day)>-4});if(f.length>=3)return f}
+ var f1=l.filter(function(i){return gap(i.id,day)>1});if(f1.length)return f1;
  var f2=l.filter(function(i){return gap(i.id,day)>0});return f2.length?f2:l}
 function ckey(o){return o.map(function(x){return x.id}).sort().join(",")}
 
 function build(day){
  _sc={};
  var L=S.lock&&byId(S.lock);
- var P=function(cat,n){if(L&&L.cat===cat)return[L];return pool(cat,day).map(function(i){return[i,itScore(i,day)]}).sort(function(a,b){return b[1]-a[1]}).slice(0,n||5).map(function(x){return x[0]})};
- var mean=(S.tmin+S.tmax)/2,H=P("Haut"),B=P("Bas"),R=P("Robe / combinaison",4),structs=[];
+ var P=function(cat,n){if(L&&L.cat===cat)return[L];return pool(cat,day).map(function(i){return[i,itScore(i,day)]}).sort(function(a,b){return b[1]-a[1]}).slice(0,n||8).map(function(x){return x[0]})};
+ var mean=(S.tmin+S.tmax)/2,H=P("Haut"),B=P("Bas"),R=P("Robe / combinaison",6),structs=[];
  if(H.length&&B.length)structs.push([H,B]);
  if(R.length&&!(L&&(L.cat==="Haut"||L.cat==="Bas")))structs.push([R]);
  if(L&&L.cat==="Robe / combinaison")structs=[[R]];
  if(!structs.length){if(H.length)structs.push([H]);else if(B.length)structs.push([B]);else if(R.length)structs.push([R]);else return null}
- var J=P("Veste / manteau"),jMode=S.vest==="oui"?"need":S.vest==="non"?"no":(S.tmin<15||S.pluie?"need":"no");
+ var J=P("Veste / manteau",7),jMode=S.vest==="oui"?"need":S.vest==="non"?"no":(S.tmin<15||S.pluie?"need":"no");
  if(L&&L.cat==="Veste / manteau")jMode="need";
  var PL=P("Pull / maille",4),pMode=mean<11?"need":mean<17?"opt":"no";if(L&&L.cat==="Pull / maille")pMode="need";
  var SH=P("Chaussures",6),AC=P("Accessoire",3),seen=S.seen.map(function(x){return x.slice().sort().join(",")}),best=[];
@@ -624,9 +654,11 @@ function build(day){
   if(PL.length&&pMode!=="no")slots.push(pMode==="need"?{c:PL,o:0}:{c:[null].concat(PL),o:1.2});
   if(SH.length)slots.push({c:SH,o:0});
   if(AC.length)slots.push({c:[null].concat(AC),o:1});
-  var cur=[];
+  var y1=nearOut(day,-1),t1=nearOut(day,1),cur=[];
   (function rec(k,sc){
    if(k===slots.length){var it=cur.filter(Boolean),hm=harmony(it),tot=sc+2.4*hm,key=ckey(it);
+    var br=colorRules(it);tot-=br.length*100;
+    [y1,t1].forEach(function(o){if(!o)return;it.forEach(function(x){if(o.ids.indexOf(x.id)>=0)tot-=x.cat==="Chaussures"?1.5:8})});
     if(seen.indexOf(key)>=0)tot-=8;
     if(S.outs.some(function(o){return o.date!==day&&o.ids.slice().sort().join(",")===key}))tot-=6;
     if(st.length===1)tot+=.3;
@@ -638,15 +670,16 @@ function build(day){
  best.sort(function(a,b){return b[1]-a[1]});
  var top=best.slice(0,4).filter(function(b){return b[1]>=best[0][1]-1.2}),r=Math.random(),pick=top[0];
  if(top.length>1&&r>.55)pick=top[1];if(top.length>2&&r>.85)pick=top[2];
- return{items:pick[0],score:pick[1]}}
+ return{items:pick[0],score:pick[1],ok:colorRules(pick[0]).length===0}}
 
 function explain(o){
  if(!o.length)return"";var cs=[];o.forEach(function(i){if(cs.indexOf(i.col)<0)cs.push(i.col)});
  var acc=cs.filter(function(c){return !neu(c)}),names=cs.map(function(c){return c.toLowerCase()}),p;
  p=(names.length>1?names.slice(0,-1).join(", ")+" et "+names[names.length-1]:names[0]);
  p=p.charAt(0).toUpperCase()+p.slice(1)+" : "+(acc.length===0?"une palette neutre, sobre et élégante.":acc.length===1?"une seule couleur forte, mise en valeur par des neutres.":"des teintes qui se répondent.");
- outer:for(var i=0;i<cs.length;i++)for(var j=i+1;j<cs.length;j++)if(cls(cs[i],cs[j])){p+=" Le duo "+cs[i].toLowerCase()+" / "+cs[j].toLowerCase()+" est un grand classique.";break outer}
+ p+=ruleNote(o);if(colorRules(o).length)p+=" Attention : cette tenue ne respecte pas toutes tes règles de couleurs.";
  var jk=o.find(function(i){return i.cat==="Veste / manteau"});if(jk)p+=" "+(jk.type||"Une veste")+" pour "+(S.pluie?"la pluie":S.tmin<8?"le froid":"la fraîcheur")+".";
+ var y=nearOut(S.day,-1);if(y){var com=o.filter(function(x){return x.cat!=="Chaussures"&&y.ids.indexOf(x.id)>=0}).length;p+=com?" "+com+" pièce"+(com>1?"s":"")+" en commun avec la tenue de la veille.":" Aucune pièce en commun avec la tenue de la veille."}
  var mg=99;o.forEach(function(i){if(i.cat!=="Chaussures"){var g=gap(i.id,S.day);if(g<mg)mg=g}});
  p+=mg>=99?" Aucune de ces pièces n’apparaît dans tes autres tenues.":" Aucune pièce (hors chaussures) n’a été portée à moins de "+mg+" jour"+(mg>1?"s":"")+" d’écart.";
  return p}
@@ -655,7 +688,7 @@ async function suggest(){
  S.busy=true;S.err="";S.edit=false;S.tried={};render();
  await new Promise(function(r){setTimeout(r,450)});
  var r=null;try{r=build(S.day)}catch(e){r=null}
- var out=r?orderOut(r.items):[];
+ var out=r?orderOut(r.items):[];if(r&&!r.ok)S.err="Je n’ai pas trouvé de tenue qui respecte toutes tes règles de couleurs avec tes vêtements disponibles.";
  if(!out.length)S.err="Je n’ai pas assez de pièces adaptées à cette météo ou cette occasion.";
  else S.seen.push(out.map(function(i){return i.id}));
  S.out=out.length?out:null;S.why=out.length?explain(out):"";S.busy=false;S.show=!!S.out;S.anim=S.show;try{S.show&&navigator.vibrate&&navigator.vibrate(12)}catch(e){}render();

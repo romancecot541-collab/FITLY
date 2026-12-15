@@ -1,5 +1,5 @@
 // Fait fonctionner l'appli hors ligne, tout en récupérant les mises à jour quand il y a du réseau.
-const CACHE = 'garde-robe-v5';
+const CACHE = 'garde-robe-v6';
 const FICHIERS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
