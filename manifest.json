@@ -1,6 +1,6 @@
 {
-  "name": "Ma garde-robe",
-  "short_name": "Garde-Robe",
+  "name": "Dreeesing",
+  "short_name": "DS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
