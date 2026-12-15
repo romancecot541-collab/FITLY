@@ -275,6 +275,7 @@ function render(){
   h+='<h2>'+new Date(S.sel+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+'</h2>';
   if(sp.length)h+='<p class="m">'+esc(so.occ)+' · '+so.tmin+'° à '+so.tmax+'°</p>'+pieces(sp);else h+='<p class="m">Aucune tenue enregistrée ce jour.</p>';
   h+='<button class="btn sec" id="mkday">'+(sp.length?"Refaire la tenue de ce jour":"Créer une tenue pour ce jour")+'</button>';
+  if(so)h+='<button class="btn sec" id="rmday" style="color:#c0392b">'+(S.delDay===S.sel?"Confirmer la suppression":"Supprimer cette tenue")+'</button>';
  }else{
   h+='<h1>'+(S.draft&&S.draft.editId?"Modifier le vêtement":"Nouveau vêtement")+'</h1>';
   if(!S.draft)h+='<p class="m">Prends une photo ou choisis-en une dans ta galerie.</p><input type="file" accept="image/*" id="file" style="display:none"><button class="btn" id="pick">📷 Photo du vêtement</button>';
@@ -413,6 +414,9 @@ function bind(){
  q("[data-dy]",function(b){b.onclick=function(){S.day=b.dataset.dy;S.seen=[];render()}});
  if(g("dday"))g("dday").onchange=function(){if(/^\d{4}-\d{2}-\d{2}$/.test(g("dday").value)){S.day=g("dday").value;S.seen=[];render()}};
  q("[data-vst]",function(b){b.onclick=function(){var v=VEST.find(function(x){return x[1]===b.dataset.vst});S.vest=v?v[0]:"auto";render()}});
+ if(g("rmday"))g("rmday").onclick=async function(){var key=S.sel;if(S.delDay!==key){S.delDay=key;render();return}S.delDay="";var o=S.outs.find(function(x){return x.date===key});if(!o)return;
+  for(var i=0;i<o.ids.length;i++){var it=byId(o.ids[i]);if(it){it.worn=(it.worn||[]).filter(function(t){return dk(new Date(t))!==key});await save(it)}}
+  S.outs=S.outs.filter(function(x){return x.id!==o.id});await tx("readwrite",function(st){return st.delete(o.id)});render()};
  if(g("mkday"))g("mkday").onclick=function(){S.day=S.sel;S.seen=[];S.view="today";render();window.scrollTo(0,0)};
  q("[data-swp]",function(b){b.onclick=function(e){e.stopPropagation();swap(+b.dataset.swp)}});
  q("[data-del]",function(b){b.onclick=function(e){e.stopPropagation();removePiece(+b.dataset.del)}});
@@ -430,7 +434,7 @@ function bind(){
  if(g("ovedit"))g("ovedit").onclick=function(){if(S.edit){S.edit=false;suggest()}else{S.edit=true;S.tried={};render()}};
  q("[data-oi]",function(b){b.onclick=function(){if(!S.edit){S.detail=S.out[+b.dataset.oi].id;render()}}});
  q("[data-cm]",function(b){b.onclick=function(){var d=new Date(S.cy,S.cm+(+b.dataset.cm),1);S.cy=d.getFullYear();S.cm=d.getMonth();render()}});
- q("[data-day]",function(b){b.onclick=function(){S.sel=b.dataset.day;render()}});
+ q("[data-day]",function(b){b.onclick=function(){S.sel=b.dataset.day;S.delDay="";render()}});
  q("[data-it]",function(b){b.onclick=function(){S.detail=b.dataset.it;render()}});
  q("[data-lk]",function(b){b.onclick=function(){var r=document.querySelector(".lockrow"),sl=r?r.scrollLeft:0;S.lock=S.lock===b.dataset.lk?"":b.dataset.lk;render();var r2=document.querySelector(".lockrow");if(r2)r2.scrollLeft=sl}});
  if(g("pick"))g("pick").onclick=function(){g("file").click()};
