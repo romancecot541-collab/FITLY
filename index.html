@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Garde-Robe">
+<meta name="apple-mobile-web-app-title" content="DS">
 <meta name="claude:search" content="Application mobile de garde-robe numérique au style sobre : on photographie ses vêtements, on choisit leur couleur parmi de nombreuses nuances, puis l’appli propose chaque jour une tenue selon la température minimale et maximale et l’occasion. Un calendrier garde la trace des tenues déjà portées. Ressemble à un dressing virtuel ou un styliste personnel.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,6 +124,76 @@ input[type=email],input[type=password]{width:100%;padding:14px;border:1px solid 
 .addrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.addrow .chip{padding:9px 14px;font-size:14px}
 input[type=date]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;margin-top:10px;min-height:50px}
 .dnote{font-size:13px;color:var(--mut);margin-top:8px}.fnt{display:block;font-size:30px;line-height:1.1;margin-bottom:6px;font-family:var(--f)}
+
+/* ===== Fluidité ===== */
+:root{--ease:cubic-bezier(.22,.8,.24,1);--spring:cubic-bezier(.2,1.25,.35,1)}
+html{-webkit-text-size-adjust:100%}
+body{transition:background-color .35s ease,color .35s ease;-webkit-font-smoothing:antialiased}
+button,.chip,.btn,a{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn,.chip,.th,.li,.it,.lk,.cd,.rs,.sw,.sh,.pb,.calh button,.avl,.back,.lnk,.x{transition:transform .2s var(--ease),opacity .2s,box-shadow .25s,background-color .25s,border-color .25s}
+.btn:active:not(:disabled),.chip:active,.th:active,.li:active,.rs:active,.pb:active,.calh button:active,.avl:active,.x:active{transform:scale(.965)}
+.it:active,.lk:active,.cd:active,.sw:active,.sh:active{transform:scale(.94)}
+.li:active{background:color-mix(in srgb,var(--line) 45%,transparent)}
+/* barre du bas */
+.nav button{transition:color .25s}
+.nav button svg{transition:transform .35s var(--spring)}
+.nav button.on svg{transform:translateY(-3px) scale(1.1)}
+.nav button:not(.add):after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-top:-1px;transform:scale(0);opacity:0;transition:transform .35s var(--spring),opacity .2s}
+.nav button.on:not(.add):after{transform:scale(1);opacity:1}
+.nav .add i{transition:transform .3s var(--spring)}.nav .add:active i{transform:scale(.9) rotate(90deg)}
+/* transitions de pages */
+.pg-f{animation:pgF .36s var(--ease) both}.pg-b{animation:pgB .36s var(--ease) both}.pg-u{animation:pgU .42s var(--ease) both}
+@keyframes pgF{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes pgB{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes pgU{from{opacity:0;transform:translate3d(0,16px,0) scale(.99)}to{opacity:1;transform:none}}
+.pg-f>*,.pg-b>*,.pg-u>*{animation:stg .5s var(--ease) both}
+.pg-f>:nth-child(2),.pg-b>:nth-child(2),.pg-u>:nth-child(2){animation-delay:.03s}.pg-f>:nth-child(3),.pg-b>:nth-child(3),.pg-u>:nth-child(3){animation-delay:.06s}.pg-f>:nth-child(4),.pg-b>:nth-child(4),.pg-u>:nth-child(4){animation-delay:.09s}.pg-f>:nth-child(5),.pg-b>:nth-child(5),.pg-u>:nth-child(5){animation-delay:.12s}.pg-f>:nth-child(n+6),.pg-b>:nth-child(n+6),.pg-u>:nth-child(n+6){animation-delay:.15s}
+@keyframes stg{from{opacity:0}to{opacity:1}}
+.pg-f .ov,.pg-f .sheetbg,.pg-b .ov,.pg-b .sheetbg,.pg-u .ov,.pg-u .sheetbg{animation:none}
+/* bouton qui réfléchit */
+.btn.busy{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);background-size:220% 100%;animation:shim 1.1s linear infinite}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+/* fiche détail */
+.sheetbg{animation:fd .25s ease}.sheet{animation:up .42s var(--spring)}
+@keyframes up{from{transform:translate3d(0,100%,0)}to{transform:none}}
+.sheetbg.cls{animation:fdo .24s ease forwards}.sheetbg.cls .sheet{animation:dn .26s var(--ease) forwards}
+@keyframes fdo{to{opacity:0}}@keyframes dn{to{transform:translate3d(0,100%,0)}}
+/* présentation de la tenue */
+.ov{will-change:opacity}
+.ov.play{animation:ovIn .45s ease both}
+@keyframes ovIn{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1}}
+.ov.play:before{content:"";position:absolute;left:50%;top:42%;width:120vw;height:120vw;max-width:640px;max-height:640px;transform:translate(-50%,-50%);background:radial-gradient(circle,color-mix(in srgb,var(--acc) 16%,transparent) 0,transparent 62%);animation:glow 1.6s var(--ease) both;pointer-events:none;z-index:0}
+@keyframes glow{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.ov>*{position:relative;z-index:1}.ov .x{position:absolute;z-index:5}
+.ov.play .ovh small{animation:wIn .7s var(--ease) .12s both}
+.ov.play .ovh h1{animation:hIn .85s var(--ease) .28s both}
+@keyframes wIn{from{opacity:0;transform:translate3d(0,-14px,0);letter-spacing:.2em}to{opacity:1;transform:none}}
+@keyframes hIn{from{opacity:0;transform:translate3d(0,22px,0);clip-path:inset(0 0 100% 0);filter:blur(6px)}to{opacity:1;transform:none;clip-path:inset(0 0 -20% 0);filter:none}}
+.ov.play .ovh{animation:none}
+.ovg{perspective:900px}
+.ov.play .oi{animation:card .9s var(--spring) both;animation-delay:calc(.55s + var(--i)*.12s)}
+@keyframes card{0%{opacity:0;transform:translate3d(0,60px,0) scale(.7) rotate(var(--r,0deg))}60%{opacity:1}100%{opacity:1;transform:none}}
+.ov.play .oi .it:before{content:"";position:absolute;inset:0;z-index:4;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;animation:shine 1.1s ease both;animation-delay:calc(1.1s + var(--i)*.12s);pointer-events:none}
+@keyframes shine{to{background-position:-60% 0}}
+.ov.play .why{animation:rise .7s var(--ease) both;animation-delay:calc(.95s + var(--n)*.12s)}
+.ov.play .ovb{animation:rise .7s var(--ease) both;animation-delay:calc(1.05s + var(--n)*.12s)}
+@keyframes rise{from{opacity:0;transform:translate3d(0,30px,0)}to{opacity:1;transform:none}}
+.oi.fl{animation:flip .55s var(--spring) both}
+@keyframes flip{from{opacity:0;transform:rotateY(75deg) scale(.88)}to{opacity:1;transform:none}}
+.oi.gone{animation:gone .22s ease forwards;pointer-events:none}
+@keyframes gone{to{opacity:0;transform:scale(.75) translate3d(0,10px,0)}}
+.hint,.addrow{animation:stg .3s ease both}
+.ov.out{animation:ovOut .26s ease forwards;pointer-events:none}
+@keyframes ovOut{to{opacity:0;transform:scale(.97)}}
+.ov.done{animation:ovDone .5s var(--ease) forwards;pointer-events:none}
+@keyframes ovDone{0%{opacity:1}100%{opacity:0;transform:translate3d(0,-30px,0) scale(.96)}}
+.ov.done .oi{animation:gather .45s var(--ease) forwards}
+@keyframes gather{to{transform:scale(.6);opacity:0}}
+/* calendrier : tenue tout juste enregistrée */
+.cd.new{animation:cdNew .9s var(--spring) .15s both;z-index:2}
+@keyframes cdNew{0%{transform:scale(.4);opacity:0;box-shadow:0 0 0 0 var(--acc)}60%{opacity:1;box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent)}100%{transform:none;box-shadow:0 0 0 0 transparent}}
+.cl img{animation:none}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -235,7 +305,7 @@ function overlay(){
  var n=S.out.length,g=n<=4?"g2":"g3",d=kd(S.day,dk(new Date()));
  var ttl=d===0?"ta tenue du jour":d===1?"ta tenue de demain":"ta tenue du "+new Date(S.day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
  var h='<div class="ov'+(S.anim?" play":"")+'" style="--n:'+n+'"><button class="x" id="ovx" aria-label="Fermer">✕</button><div class="ovh"><small>Et voilà,</small><h1>'+esc(ttl)+'</h1></div><div class="ovm"><div class="ovg '+g+'">';
- h+=S.out.map(function(it,i){return '<div class="oi" data-oi="'+i+'" style="--i:'+i+'"><div class="it'+(it.cut?" cut":"")+'"><img src="'+it.photo+'" alt=""><span class="tag">'+esc(it.type||SHORT[it.cat]||it.cat)+'</span>'+dot(it.col)+'</div>'+(it.id===S.lock?'<span class="sw2">🔒</span>':"")+(S.edit?'<div class="pa">'+(it.id===S.lock?"":'<button class="pb" data-swp="'+i+'">⟳ Changer</button>')+'<button class="pb x2" data-del="'+i+'" aria-label="Retirer">✕</button></div>':"")+'</div>'}).join("")+'</div>';
+ h+=S.out.map(function(it,i){return '<div class="oi'+(S.flash===i?" fl":"")+'" data-oi="'+i+'" style="--i:'+i+';--r:'+(i%2?5:-5)+'deg"><div class="it'+(it.cut?" cut":"")+'"><img src="'+it.photo+'" alt=""><span class="tag">'+esc(it.type||SHORT[it.cat]||it.cat)+'</span>'+dot(it.col)+'</div>'+(it.id===S.lock?'<span class="sw2">🔒</span>':"")+(S.edit?'<div class="pa">'+(it.id===S.lock?"":'<button class="pb" data-swp="'+i+'">⟳ Changer</button>')+'<button class="pb x2" data-del="'+i+'" aria-label="Retirer">✕</button></div>':"")+'</div>'}).join("")+'</div>';
  if(S.edit){
   var has=function(c){return S.out.some(function(x){return x.cat===c})},robe=has("Robe / combinaison"),miss=["Veste / manteau","Pull / maille","Accessoire","Chaussures","Haut","Bas","Robe / combinaison"].filter(function(c){if(has(c))return false;if(robe&&(c==="Haut"||c==="Bas"))return false;if(c==="Robe / combinaison"&&(has("Haut")||has("Bas")))return false;return S.items.some(function(x){return x.cat===c})});
   h+='<div class="hint">Change ou retire une pièce, ou ajoute-en une.</div>';
@@ -244,12 +314,19 @@ function overlay(){
  h+='</div><div class="ovb"><button class="btn sec" id="ovedit">'+(S.edit?"Nouvelle suggestion":"Modifier la tenue")+'</button><button class="btn" id="ovok"'+(S.out.length?"":" disabled")+'>Confirmer la tenue</button></div></div>';
  return h;
 }
+var _pk=null,_pv=null,NORD={home:0,today:0.5,closet:1,add:2,cal:3,set:4};
+function paint(el,html,key){var prev=_pk;el.innerHTML=html;
+ if(prev!==null&&key!==prev){var v=key.split("|")[0],pv=prev.split("|")[0],cls="pg-u";
+  if(NORD[v]!=null&&NORD[pv]!=null){if(NORD[v]!==NORD[pv])cls=NORD[v]>NORD[pv]?"pg-f":"pg-b";else{var sp=key.split("|")[1],psp=prev.split("|")[1];cls=sp&&!psp?"pg-f":!sp&&psp?"pg-b":"pg-u"}}
+  el.classList.remove("pg-f","pg-b","pg-u");void el.offsetWidth;el.classList.add(cls);window.scrollTo(0,0);
+  clearTimeout(paint.t);paint.t=setTimeout(function(){el.classList.remove("pg-f","pg-b","pg-u")},700)}
+ _pk=key}
 function render(){
  applyTheme();
  var auth=S.ready&&(!S.acct||!S.acct.ph||S.reset||!S.acct.logged);
  document.body.classList.toggle("auth",!!auth);
- if(!auth&&S.view==="welcome"){document.body.classList.add("auth");document.getElementById("app").innerHTML=welcomeView();bind();return}
- if(auth){document.getElementById("app").innerHTML=authView();bind();S.anim=false;return}
+ if(!auth&&S.view==="welcome"){document.body.classList.add("auth");paint(document.getElementById("app"),welcomeView(),"welcome");bind();return}
+ if(auth){paint(document.getElementById("app"),authView(),"auth|"+(S.acct&&S.acct.ph&&!S.reset?"login":"create"));bind();S.anim=false;return}
  ["home","closet","add","cal","set"].forEach(function(v){document.getElementById("n-"+v).className=(v==="add"?"add ":"")+((S.view===v||(v==="home"&&S.view==="today"))?"on":"")});
  var a=document.getElementById("app"),h="";
  if(S.view==="home"){h+=homeView()}else if(S.view==="set"){h+=settingsView()}else if(S.view==="today"){
@@ -257,7 +334,7 @@ function render(){
   h+='<button class="back" id="bk">‹ Accueil</button><div class="date">'+(new Date().getHours()<12?"Bonjour":new Date().getHours()<18?"Bon après-midi":"Bonsoir")+" · "+dt+'</div><h1>Quelle tenue<br>'+dayTitle(S.day)+' ?</h1><h2>Pour quel jour ?</h2>'+dayPicker()+'<h2>Température du jour</h2><div class="card"><div class="gv"><span>Min<b id="vmin">'+S.tmin+'°</b></span><span>Max<b id="vmax">'+S.tmax+'°</b></span></div><div class="rng"><div class="in"><div class="sel" id="sel"></div></div><input type="range" id="rmin" min="-10" max="40" value="'+S.tmin+'"><input type="range" id="rmax" min="-10" max="40" value="'+S.tmax+'"></div><div class="tk"><span>-10°</span><span>0°</span><span>10°</span><span>20°</span><span>30°</span><span>40°</span></div></div>';
   h+='<h2>Ressenti</h2>'+chips(METEO,S.meteo,"met")+'<div class="chips" style="margin-top:10px"><button class="chip'+(S.pluie?" on":"")+'" data-pluie="1">☔ Il pleut</button></div><h2>Occasion</h2>'+chips(OCC,S.occ,"occ")+'<h2>Veste</h2>'+chips(VEST.map(function(v){return v[1]}),(VEST.find(function(v){return v[0]===S.vest})||VEST[0])[1],"vst");
   if(S.items.length)h+='<h2>Une pièce à porter (facultatif)</h2><div class="lockrow">'+S.items.map(function(it){return '<button class="lk'+(S.lock===it.id?" on":"")+(it.cut?" cut":"")+'" data-lk="'+it.id+'" aria-label="'+esc(it.cat+" "+it.col)+'"><img src="'+it.photo+'" alt=""></button>'}).join("")+'</div>';
-  h+='<button class="btn" id="go"'+(S.busy||S.items.length<2?" disabled":"")+'>'+(S.busy?"Je réfléchis…":"Propose-moi une tenue")+'</button>';
+  h+='<button class="btn'+(S.busy?" busy":"")+'" id="go"'+(S.busy||S.items.length<2?" disabled":"")+'>'+(S.busy?"Je réfléchis…":"Propose-moi une tenue")+'</button>';
   if(S.items.length<2)h+='<p class="m">Ajoute au moins quelques vêtements pour recevoir des suggestions.</p>';
   if(S.err)h+='<p class="m">'+esc(S.err)+'</p>';
  }else if(S.view==="closet"){
@@ -269,7 +346,7 @@ function render(){
   h+='<h1>Calendrier</h1><div class="calh"><button data-cm="-1" aria-label="Mois précédent">‹</button><span>'+first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})+'</span><button data-cm="1" aria-label="Mois suivant">›</button></div><div class="wd">'+["L","M","M","J","V","S","D"].map(function(x){return "<span>"+x+"</span>"}).join("")+'</div><div class="cal">';
   for(var i=0;i<off;i++)h+="<div></div>";
   for(var d=1;d<=nd;d++){var k=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),o=S.outs.find(function(x){return x.date===k}),ps=o?o.ids.map(byId).filter(Boolean).slice(0,4):[];
-   h+='<button class="cd'+(ps.length?" has":"")+(k===td?" td":"")+(k===S.sel?" sel":"")+'" data-day="'+k+'"><b>'+d+'</b>'+(ps.length?'<span class="cl c'+ps.length+'">'+ps.map(function(p){return '<img src="'+p.photo+'" alt="">'}).join("")+'</span>':"")+'</button>'}
+   h+='<button class="cd'+(ps.length?" has":"")+(k===td?" td":"")+(k===S.sel?" sel":"")+(k===S.justSaved?" new":"")+'" data-day="'+k+'"><b>'+d+'</b>'+(ps.length?'<span class="cl c'+ps.length+'">'+ps.map(function(p){return '<img src="'+p.photo+'" alt="">'}).join("")+'</span>':"")+'</button>'}
   h+='</div>';
   var so=S.outs.find(function(x){return x.date===S.sel}),sp=so?so.ids.map(byId).filter(Boolean):[];
   h+='<h2>'+new Date(S.sel+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+'</h2>';
@@ -286,7 +363,7 @@ function render(){
    h+='<button class="btn" id="sv"'+(d2.cat&&d2.col&&d2.seas.length&&d2.sty.length?"":" disabled")+'>'+(d2.editId?"Enregistrer les modifications":"Enregistrer")+'</button><button class="btn sec" id="cx">Annuler</button>'+(d2.editId?'<button class="btn sec" id="rm" style="color:#c0392b">'+(S.delId===d2.editId?"Confirmer la suppression":"Supprimer ce vêtement")+'</button>':"")}
  }
  if(S.show&&S.out)h+=overlay();if(S.detail&&byId(S.detail))h+=sheet(byId(S.detail));
- a.innerHTML=h;bind();S.anim=false;
+ paint(a,h,S.view+"|"+(S.view==="set"?S.sp||"":"")+"|"+(S.view==="add"&&S.draft?"d":""));bind();S.anim=false;S.flash=-1;S.justSaved="";
 }
 function famOf(c){for(var f in FAM)if(FAM[f].some(function(s){return s[0]===c}))return f;return""}
 function orderOut(o){return o.slice().sort(function(a,b){return CATS.indexOf(a.cat)-CATS.indexOf(b.cat)})}
@@ -303,7 +380,7 @@ var mnx=w,mny=h,mxx=0,mxy=0,kept=0;
 for(k=0;k<h;k++)for(i=0;i<w;i++){q=k*w+i;if(seen[q])continue;kept++;if(i<mnx)mnx=i;if(i>mxx)mxx=i;if(k<mny)mny=k;if(k>mxy)mxy=k;if((i>0&&seen[q-1])||(i<w-1&&seen[q+1])||(k>0&&seen[q-w])||(k<h-1&&seen[q+w]))a[q*4+3]=150}
 if(kept<w*h*.08){ok(null);return}
 x.putImageData(D,0,0);var m=6,sx=Math.max(0,mnx-m),sy=Math.max(0,mny-m),sw=Math.min(w,mxx+m)-sx,sh=Math.min(h,mxy+m)-sy,o=document.createElement("canvas");o.width=sw;o.height=sh;o.getContext("2d").drawImage(c,sx,sy,sw,sh,0,0,sw,sh);ok(o.toDataURL("image/webp",.85))};im.src=url})}
-function closeSheet(){S.detail="";render()}
+function closeSheet(){var b=document.getElementById("sbg");if(!b||b.classList.contains("cls")){S.detail="";render();return}b.classList.add("cls");setTimeout(function(){S.detail="";render()},250)}
 function editItem(id){var it=byId(id);if(!it)return;S.delId=null;S.draft={editId:it.id,photo:it.photo,orig:it.photo,cut:!!it.cut,wasCut:!!it.cut,tol:55,cat:it.cat,fam:famOf(it.col),col:it.col,seas:it.seas.slice(),sty:it.sty.slice(),nm:it.nm||"",type:it.type||"",mat:it.mat||""};S.view="add";render();window.scrollTo(0,0)}
 function fmt(t){return new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}
 function sheet(it){var w=it.worn||[],dd=days(it),m=/^v(\d{12,})$/.exec(it.id),last=w.length?w[w.length-1]:0;
@@ -372,16 +449,17 @@ function swap(i){var cur=S.out[i];if(!cur||cur.id===S.lock)return;var others=S.o
  if(!sc.length){S.why="";render();return}
  var t=S.tried[cur.cat]=S.tried[cur.cat]||[];if(t.indexOf(cur.id)<0)t.push(cur.id);
  var nx=sc.find(function(p){return t.indexOf(p[0].id)<0});if(!nx){S.tried[cur.cat]=[cur.id];nx=sc[0]}
- S.out[i]=nx[0];S.why=explain(S.out);render()}
-function removePiece(i){var it=S.out[i];if(!it)return;if(it.id===S.lock)S.lock="";S.out.splice(i,1);S.why=S.out.length?explain(S.out):"";render()}
-function addCat(cat){var sc=candFor(cat,S.out.slice());if(!sc.length)return;S.out.push(sc[0][0]);S.out=orderOut(S.out);S.why=explain(S.out);render()}
-async function confirmOut(){if(!S.out||!S.out.length)return;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+ S.out[i]=nx[0];S.flash=i;S.why=explain(S.out);render()}
+function removePiece(i){var it=S.out[i];if(!it)return;var el=document.querySelector('[data-oi="'+i+'"]');if(el)el.classList.add("gone");setTimeout(function(){if(S.out[i]!==it)return;if(it.id===S.lock)S.lock="";S.out.splice(i,1);S.why=S.out.length?explain(S.out):"";render()},200)}
+function addCat(cat){var sc=candFor(cat,S.out.slice());if(!sc.length)return;var nw=sc[0][0];S.out.push(nw);S.out=orderOut(S.out);S.flash=S.out.indexOf(nw);S.why=explain(S.out);render()}
+async function confirmOut(){if(!S.out||!S.out.length||S.saving)return;S.saving=true;try{navigator.vibrate&&navigator.vibrate([18,40,18])}catch(e){}
+ var ovl=document.querySelector(".ov");if(ovl)ovl.classList.add("done");var wait=new Promise(function(r){setTimeout(r,420)});
  var key=S.day,ts=new Date(key+"T12:00:00").getTime(),old=S.outs.find(function(o){return o.date===key}),i,it;
  var clean=function(w){return(w||[]).filter(function(t){return dk(new Date(t))!==key})};
  if(old)for(i=0;i<old.ids.length;i++){it=byId(old.ids[i]);if(it){it.worn=clean(it.worn);await save(it)}}
  for(i=0;i<S.out.length;i++){it=S.out[i];it.worn=clean(it.worn).concat([ts]).sort(function(a,b){return a-b});await save(it)}
  await put(S.outs,{id:"o"+key,kind:"outfit",date:key,ids:S.out.map(function(x){return x.id}),occ:S.occ,tmin:S.tmin,tmax:S.tmax});
- var d=new Date(ts);S.show=false;S.out=null;S.edit=false;S.seen=[];S.lock="";S.tried={};S.view="cal";S.cy=d.getFullYear();S.cm=d.getMonth();S.sel=key;render();window.scrollTo(0,0);
+ await wait;S.saving=false;S.justSaved=key;var d=new Date(ts);S.show=false;S.out=null;S.edit=false;S.seen=[];S.lock="";S.tried={};S.view="cal";S.cy=d.getFullYear();S.cm=d.getMonth();S.sel=key;render();window.scrollTo(0,0);
 }
 function bind(){
  var q=function(s,f){document.querySelectorAll(s).forEach(f)},g=function(i){return document.getElementById(i)};
@@ -429,7 +507,7 @@ function bind(){
  q("[data-occ]",function(b){b.onclick=function(){S.occ=b.dataset.occ;render()}});
  q("[data-pluie]",function(b){b.onclick=function(){S.pluie=!S.pluie;render()}});
  if(g("go"))g("go").onclick=suggest;
- if(g("ovx"))g("ovx").onclick=function(){S.show=false;S.out=null;S.edit=false;render()};
+ if(g("ovx"))g("ovx").onclick=function(){var o=document.querySelector(".ov");if(o)o.classList.add("out");setTimeout(function(){S.show=false;S.out=null;S.edit=false;render()},240)};
  if(g("ovok"))g("ovok").onclick=confirmOut;
  if(g("ovedit"))g("ovedit").onclick=function(){if(S.edit){S.edit=false;suggest()}else{S.edit=true;S.tried={};render()}};
  q("[data-oi]",function(b){b.onclick=function(){if(!S.edit){S.detail=S.out[+b.dataset.oi].id;render()}}});
@@ -575,12 +653,12 @@ function explain(o){
 
 async function suggest(){
  S.busy=true;S.err="";S.edit=false;S.tried={};render();
- await new Promise(function(r){setTimeout(r,40)});
+ await new Promise(function(r){setTimeout(r,450)});
  var r=null;try{r=build(S.day)}catch(e){r=null}
  var out=r?orderOut(r.items):[];
  if(!out.length)S.err="Je n’ai pas assez de pièces adaptées à cette météo ou cette occasion.";
  else S.seen.push(out.map(function(i){return i.id}));
- S.out=out.length?out:null;S.why=out.length?explain(out):"";S.busy=false;S.show=!!S.out;S.anim=S.show;render();
+ S.out=out.length?out:null;S.why=out.length?explain(out):"";S.busy=false;S.show=!!S.out;S.anim=S.show;try{S.show&&navigator.vibrate&&navigator.vibrate(12)}catch(e){}render();
 }
 [["home","home"],["closet","closet"],["add","add"],["cal","cal"],["set","set"]].forEach(function(p){document.getElementById("n-"+p[0]).onclick=function(){S.view=p[1];S.delId=null;S.sp="";if(S.draft&&S.draft.editId)S.draft=null;render()}});
 render();load();
